@@ -1,23 +1,23 @@
 // 모든 Supabase 프로젝트 자동 정지 방지 (3일마다 실행)
-// careWay / shotWay+farmGuide / pingWay / itNe(SUPABASE_URL)
+// careWay / shotWay+farmGuide / pingWay / itNe(SUPABASE_URL) — 각 프로젝트에 실제 있는 테이블을 읽어야 함
 const TARGETS = [
   {
     name: 'careWay',
     url: 'https://dnnidnqwkjmbssxixpjg.supabase.co',
     key: process.env.SUPABASE_KEY_CAREWAY,
-    table: 'careway_keepalive',
+    table: 'care_resources',
   },
   {
     name: 'shotWay/farmGuide',
     url: 'https://desxkxfhoyoslnmjrtoj.supabase.co',
     key: process.env.SUPABASE_KEY_SHOTWAY,
-    table: 'shotway_keepalive',
+    table: 'crops',
   },
   {
     name: 'pingWay',
     url: 'https://xxkqyoduesuzvhuqxvnl.supabase.co',
     key: process.env.SUPABASE_KEY_PINGWAY,
-    table: 'pingway_keepalive',
+    table: 'gmail_sync_state',
   },
   {
     name: 'itNe(shared)',
@@ -34,7 +34,9 @@ async function ping(target) {
       `${target.url}/rest/v1/${target.table}?select=*&limit=1`,
       { headers: { apikey: target.key, Authorization: `Bearer ${target.key}` } }
     );
-    return { name: target.name, ok: r.status < 500, status: r.status };
+    // 200이어야 실제 DB 조회가 일어난 것 — 404(없는 테이블)는 DB를 안 건드려 Supabase가 '안 쓰는 프로젝트'로 보고 멈춤
+    // (2026-12-02 farmGuide 일시정지 원인: *_keepalive 테이블이 없어 404만 받고 있었음)
+    return { name: target.name, ok: r.status === 200, status: r.status };
   } catch (e) {
     return { name: target.name, ok: false, error: e.message };
   }
