@@ -1,5 +1,5 @@
 // 모든 Supabase 프로젝트 자동 정지 방지 (3일마다 실행)
-// careWay / shotWay+farmGuide / pingWay / itNe(SUPABASE_URL) — 각 프로젝트에 실제 있는 테이블을 읽어야 함
+// careWay / shotWay+farmGuide / itNe(SUPABASE_URL) — pingWay는 2026-12-16 접음(프로젝트 일시정지, BBangWay도 미완성) — 각 프로젝트에 실제 있는 테이블을 읽어야 함
 const TARGETS = [
   {
     name: 'careWay',
@@ -12,12 +12,6 @@ const TARGETS = [
     url: 'https://desxkxfhoyoslnmjrtoj.supabase.co',
     key: process.env.SUPABASE_KEY_SHOTWAY,
     table: 'crops',
-  },
-  {
-    name: 'pingWay',
-    url: 'https://xxkqyoduesuzvhuqxvnl.supabase.co',
-    key: process.env.SUPABASE_KEY_PINGWAY,
-    table: 'gmail_sync_state',
   },
   {
     name: 'itNe(shared)',
