@@ -1,3 +1,10 @@
+// 12/18 찐도리: 선불 크레딧은 menuWay만 쓰게 — 허용 목록(GEMINI_ALLOW_APPS, 쉼표, '*' = 전부) 밖의 앱은 우리 키를 안 줌
+const DEFAULT_ALLOW = 'MENUWAYANDROID,MENUWAYIOS,MENUWAYALL';
+function allowedApp(appId) {
+  const allow = (process.env.GEMINI_ALLOW_APPS || DEFAULT_ALLOW).split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+  return allow.includes('*') || allow.includes(appId);
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -20,6 +27,11 @@ export default async function handler(req, res) {
 
   const appId = (req.headers['x-app-id'] || '').toUpperCase();
   const userApiKey = req.body?.userApiKey;
+
+  // 사용자 본인 키면 우리 돈이 안 드니 통과. 크레딧 차감보다 먼저 막아야 토큰만 빠지는 일이 없음
+  if (!userApiKey && !allowedApp(appId)) {
+    return res.status(403).json({ error: 'APP_PAUSED', message: '이 앱의 AI 기능은 잠시 멈춰 있어요' });
+  }
 
   // 크레딧 기반 앱: CODI:D는 항상 토큰 필요, menuWayAll은 무료 사용분 동안은 토큰 없이 통과
   const CREDIT_APPS = {
