@@ -96,6 +96,13 @@ export default async function handler(req, res) {
       ? (process.env.GEMINI_IMAGE_MODEL || process.env.GEMINI_MODEL || 'gemini-3.1-flash-image')
       : (process.env.GEMINI_MODEL || 'gemini-2.5-flash'));
 
+  // menuWay 앱들은 답변 상한이 2048/4096으로 박혀 있어 메뉴 많은 판이 중간에 잘림
+  // ("메뉴명이 없습니다") → 앱 재설치 없이 여기서 올려 준다 (12/23)
+  if (appId.startsWith('MENUWAY') && !isImageGen) {
+    const asked = Number(body.generationConfig?.maxOutputTokens) || 0;
+    body.generationConfig = { ...(body.generationConfig || {}), maxOutputTokens: Math.max(asked, 16384) };
+  }
+
   // 이미지 생성 모델은 thinkingConfig를 지원하지 않으므로 제외.
   // 텍스트/비전 모델은 호출측이 명시적으로 thinkingConfig를 지정하지 않는 한
   // 기본적으로 thinking을 꺼서 불필요한 thinking 토큰 과금을 막는다.
